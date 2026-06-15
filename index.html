@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Join NovaHub</title>
+<style>
+  :root {
+    --bg:          #0d0d14;
+    --card:        #15151f;
+    --border:      #262633;
+    --text:        #e8e8ef;
+    --muted:       #9a9aab;
+    --faint:       #6a6a7a;
+    --accent:      #7c5cff;
+    --danger:      #ff6b6b;
+    --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--accent); }
+
+  /* intro */
+  .intro { padding: 48px 0 10px; }
+  .intro h1 {
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    font-weight: 800; letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .intro p { color: var(--muted); margin-bottom: 14px; }
+  .intro p strong { color: var(--text); }
+
+  /* checklist */
+  .checklist {
+    list-style: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin: 24px 0 36px;
+  }
+  .checklist li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 9px 0;
+  }
+  .checklist li + li { border-top: 1px solid var(--border); }
+  .checklist .tick {
+    flex: none; color: var(--accent); font-weight: 700;
+    margin-top: 1px;
+  }
+  .checklist .x { color: var(--danger); }
+  .checklist b { color: var(--text); }
+  .checklist span.body { color: var(--muted); font-size: 1rem; }
+
+  /* form */
+  h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin-bottom: 24px; font-size: 0.96rem; }
+
+  /* progress */
+  .progress-wrap { margin-bottom: 26px; }
+  .progress-bar {
+    height: 7px; border-radius: 99px;
+    background: var(--border); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width .35s ease, background .35s ease;
+  }
+  .progress-label {
+    font-size: 0.92rem; color: var(--muted);
+    margin-top: 9px;
+  }
+
+  .field { margin-bottom: 24px; }
+  label {
+    display: block;
+    font-weight: 600; font-size: 1.02rem; margin-bottom: 4px;
+  }
+  .hint { color: var(--muted); font-size: 0.92rem; margin: 0 0 9px; }
+
+  input, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: inherit; font-size: 1rem;
+    transition: border-color .15s ease;
+  }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 100px; }
+  .invalid { border-color: var(--danger) !important; }
+  .err { display: none; color: var(--danger); font-size: 0.9rem; margin-top: 6px; }
+  .err.show { display: block; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  /* skills tag input */
+  .tagbox {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    cursor: text;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .tagbox.focus { border-color: var(--accent); }
+  .tagbox.invalid { border-color: var(--danger); }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #20202c;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 6px 4px 11px;
+    border-radius: 7px; font-size: 0.88rem;
+  }
+  .tag button {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 1rem; line-height: 1;
+    padding: 0 2px; opacity: 0.7;
+  }
+  .tag button:hover { opacity: 1; }
+  .tagbox input {
+    border: none; background: none; box-shadow: none !important;
+    padding: 4px; flex: 1; min-width: 120px; width: auto;
+  }
+  .tagbox input:focus { outline: none; }
+  .suggestions { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    background: none; border: 1px dashed var(--border);
+    color: var(--muted); border-radius: 7px;
+    padding: 4px 11px; font-size: 0.83rem; cursor: pointer;
+    transition: all .12s ease; font-family: inherit;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+
+  /* submit */
+  button.submit {
+    width: 100%; border: none; cursor: pointer;
+    background: var(--accent); color: #fff;
+    padding: 14px; border-radius: 10px;
+    font-weight: 700; font-size: 1rem; font-family: inherit;
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  button.submit:hover { transform: translateY(-1px); }
+  button.submit:active { transform: translateY(0); }
+  button.submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  /* success */
+  .done-card {
+    display: none; text-align: center;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 40px 28px;
+  }
+  .done-card.show { display: block; }
+  .done-card .big { font-size: 2.4rem; margin-bottom: 8px; }
+  .done-card h3 { font-size: 1.4rem; margin-bottom: 10px; }
+  .done-card p { color: var(--muted); }
+
+  @media (max-width: 480px) {
+    .checklist { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="intro">
+      <h1>Want to help build NovaHub?</h1>
+      <p>Just remember:</p>
+
+      <ul class="checklist">
+        <li>
+          <span class="tick">✓</span>
+          <span class="body"><b>This is a side-gig, not a full-time job.</b> Work on it when you have time. No schedules, no pressure.</span>
+        </li>
+        <li>
+          <span class="tick x">✕</span>
+          <span class="body"><b>We can't promise you a paycheck.</b> There's no fixed salary — sometimes it might be nothing at all.</span>
+        </li>
+        <li>
+          <span class="tick">✓</span>
+          <span class="body"><b>We grow, you grow.</b> Pay is tied to what NovaHub earns. The more we make, the more you make.</span>
+        </li>
+        <li>
+          <span class="tick">✓</span>
+          <span class="body"><b>You'll build real stuff.</b> Website features and games alike, with real players and full credit. Good for you, good for us.</span>
+        </li>
+        <li>
+          <span class="tick">✓</span>
+          <span class="body"><b>If you need steady income right now, this isn't it</b> — and that's totally fair. No hard feelings.</span>
+        </li>
+      </ul>
+    </div>
+
+    <h2>Still here? Awesome.</h2>
+    <p class="sub">Fill this out and we'll actually read it. Promise.</p>
+
+    <form id="form" novalidate>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+        <div class="progress-label" id="progText">Nothing filled in yet</div>
+      </div>
+
+      <div class="field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" placeholder="What do we call you?" />
+        <div class="err" data-err="name">Don't be shy — what's your name?</div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@email.com" />
+        <div class="err" data-err="email">That email doesn't look right.</div>
+      </div>
+
+      <div class="field">
+        <label>What can you build with?</label>
+        <p class="hint">Type a language, framework, or tool and press Enter. Add as many as you like.</p>
+        <div class="tagbox" id="tagbox">
+          <input type="text" id="skillInput" placeholder="e.g. JavaScript, then Enter…" autocomplete="off" />
+        </div>
+        <div class="suggestions" id="suggestions"></div>
+        <div class="err" data-err="skills">Add at least one thing you know.</div>
+      </div>
+
+      <div class="field">
+        <label for="exp">Done anything like this before?</label>
+        <p class="hint">Projects, jobs, game jams — or nothing yet. Beginners welcome.</p>
+        <textarea id="exp" placeholder="I made a little physics game for a hackathon once…"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="about">Tell us about you</label>
+        <p class="hint">The human stuff — what you're into, why this sounds fun.</p>
+        <textarea id="about" placeholder="I'm a night-owl who got into coding by modding games…"></textarea>
+        <div class="err" data-err="about">Tell us a little about yourself.</div>
+      </div>
+
+      <div class="field">
+        <label for="links">Show us your work</label>
+        <p class="hint">GitHub, a website, an itch.io page — anything. We really do look.</p>
+        <textarea id="links" placeholder="github.com/you&#10;your-site.com"></textarea>
+        <div class="err" data-err="links">Drop at least one link so we can see your stuff.</div>
+      </div>
+
+      <!-- spam honeypot: a real person never sees or fills this -->
+      <input type="text" id="gotcha" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <button type="submit" class="submit" id="submitBtn">Send it 🚀</button>
+      <p class="err" id="submitErr" style="text-align:center; margin-top:10px;"></p>
+    </form>
+
+    <div class="done-card" id="doneCard">
+      <div class="big">🎉</div>
+      <h3>Got it — thank you!</h3>
+      <p>We read these for real. If it feels like a fit, we'll email you. Now go play something fun.</p>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const form = document.getElementById('form');
+  const doneCard = document.getElementById('doneCard');
+
+  // ---- skills tag input ----
+  const tagbox = document.getElementById('tagbox');
+  const skillInput = document.getElementById('skillInput');
+  const suggestions = document.getElementById('suggestions');
+  const skills = [];
+  const presets = ['JavaScript', 'TypeScript', 'React', 'Node', 'Python', 'Phaser', 'Godot', 'Unity', 'HTML/CSS', 'Rust'];
+
+  function renderSuggestions() {
+    suggestions.innerHTML = '';
+    presets.filter(p => !skills.includes(p)).forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = '+ ' + p;
+      b.onclick = () => { addSkill(p); skillInput.focus(); };
+      suggestions.appendChild(b);
+    });
+  }
+  function addSkill(value) {
+    const v = value.trim().replace(/,$/, '');
+    if (!v || skills.includes(v)) return;
+    skills.push(v);
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = v;
+    const rm = document.createElement('button');
+    rm.type = 'button'; rm.textContent = '×';
+    rm.onclick = () => {
+      skills.splice(skills.indexOf(v), 1);
+      tag.remove(); renderSuggestions(); updateProgress();
+    };
+    tag.appendChild(rm);
+    tagbox.insertBefore(tag, skillInput);
+    skillInput.value = '';
+    renderSuggestions(); updateProgress();
+  }
+  skillInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addSkill(skillInput.value); }
+    else if (e.key === 'Backspace' && !skillInput.value && skills.length) {
+      const last = tagbox.querySelectorAll('.tag');
+      last[last.length - 1].querySelector('button').click();
+    }
+  });
+  tagbox.addEventListener('click', () => skillInput.focus());
+  skillInput.addEventListener('focus', () => tagbox.classList.add('focus'));
+  skillInput.addEventListener('blur', () => tagbox.classList.remove('focus'));
+  renderSuggestions();
+
+  // ---- validation rules ----
+  const rules = {
+    name:   () => document.getElementById('name').value.trim().length > 0,
+    email:  () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value.trim()),
+    skills: () => skills.length > 0,
+    about:  () => document.getElementById('about').value.trim().length > 0,
+    links:  () => document.getElementById('links').value.trim().length > 0,
+  };
+
+  function showErr(key, show) {
+    const msg = document.querySelector('.err[data-err="' + key + '"]');
+    if (msg) msg.classList.toggle('show', show);
+    if (key === 'skills') tagbox.classList.toggle('invalid', show);
+    else {
+      const el = document.getElementById(key);
+      if (el) el.classList.toggle('invalid', show);
+    }
+  }
+
+  // ---- progress bar ----
+  function updateProgress() {
+    const keys = Object.keys(rules);
+    let done = 0;
+    keys.forEach(k => { if (rules[k]()) done++; });
+    document.getElementById('fill').style.width = Math.round((done / keys.length) * 100) + '%';
+    const labels = [
+      'Nothing filled in yet',
+      'Good start',
+      'Coming along nicely',
+      'Halfway there',
+      'Almost done',
+      'All set — send it our way'
+    ];
+    document.getElementById('progText').textContent = labels[done];
+  }
+
+  // live updates + clear errors as fields get fixed
+  ['name', 'email', 'about', 'links'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      if (el.classList.contains('invalid') && rules[id]()) showErr(id, false);
+      updateProgress();
+    });
+  });
+
+  // ---- submit (AJAX to Formspree) ----
+  const ENDPOINT = 'https://formspree.io/f/xgobdppe';
+  const submitBtn = document.getElementById('submitBtn');
+  const submitErr = document.getElementById('submitErr');
+
+  function failSubmit(message) {
+    submitErr.textContent = message;
+    submitErr.classList.add('show');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Send it 🚀';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    submitErr.classList.remove('show');
+
+    // run the same client-side validation first
+    let ok = true, first = null;
+    Object.keys(rules).forEach(k => {
+      const valid = rules[k]();
+      showErr(k, !valid);
+      if (!valid) { ok = false; if (!first) first = k; }
+    });
+    if (!ok) {
+      (first === 'skills' ? skillInput : document.getElementById(first)).focus();
+      return;
+    }
+
+    // build the payload (skills come from the tag array, not a form field)
+    const name = document.getElementById('name').value.trim();
+    const payload = {
+      name: name,
+      email: document.getElementById('email').value.trim(),
+      skills: skills.join(', '),
+      experience: document.getElementById('exp').value.trim(),
+      about: document.getElementById('about').value.trim(),
+      links: document.getElementById('links').value.trim(),
+      _subject: 'New NovaHub application — ' + name,
+      _gotcha: document.getElementById('gotcha').value,
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        form.style.display = 'none';
+        doneCard.classList.add('show');
+        doneCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        const msg = data.errors && data.errors.length
+          ? data.errors.map(x => x.message).join(', ')
+          : 'Something went wrong sending that. Mind trying again?';
+        failSubmit(msg);
+      }
+    } catch (err) {
+      failSubmit("Couldn't reach the server — check your connection and give it another go.");
+    }
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
